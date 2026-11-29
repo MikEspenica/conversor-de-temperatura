@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Temperatura — Minimalista</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="imagens/images.png">
+
+</head>
+<body class="estado-ameno" onload="inicializarConversor()">
+
+    <table class="layout-centrado" role="presentation">
+        <tr>
+            <td class="cartao-minimalista">
+
+                <table class="grelha-interna responsiva">
+                    <tr>
+                        <td style="width: 65%;">
+                            <h1 class="titulo">Conversor de Temperatura</h1>
+                            <p class="subtitulo">Escalas Celsius (°C), Fahrenheit (°F) e Kelvin (K)</p>
+                        </td>
+                        <td style="width: 35%; text-align: right;">
+                            <div id="indicadorEstado" class="indicador-estado" title="Azul: < 15 °C | Amarelo: 15–25 °C | Vermelho: > 25 °C">
+                                <span class="ponto-cor"></span>
+                                <span id="textoEstadoTermico">Ameno · 20.00 °C</span>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="trilho-termometro" aria-hidden="true">
+                    <div id="barraTermometro" class="barra-termometro"></div>
+                </div>
+
+                <hr class="divisor-fino">
+
+                <form id="formTemperatura" onsubmit="gerirSubmissao(event)" onreset="gerirReset(event)" novalidate>
+                    
+                    <table class="grelha-colunas responsiva">
+                        <tr>
+  
+                            <td style="width: 50%;">
+                                <label for="inputValor" class="etiqueta">Valor da Temperatura</label>
+                                <input 
+                                    type="number" 
+                                    id="inputValor" 
+                                    name="inputValor" 
+                                    step="any" 
+                                    value="20" 
+                                    placeholder="0.00"
+                                    oninput="aoAlterarInputNumerico()"
+                                    onkeydown="aoPressionarTecla(event)"
+                                    onfocus="this.select()"
+                                    required
+                                >
+                            </td>
+
+
+                            <td style="width: 50%;">
+                                <label for="selectEscala" class="etiqueta">Escala de Origem</label>
+                                <select id="selectEscala" name="selectEscala" onchange="aoAlterarSelectEscala()">
+                                    <option value="C" selected>Graus Celsius (°C)</option>
+                                    <option value="F">Graus Fahrenheit (°F)</option>
+                                    <option value="K">Kelvin (K)</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="grelha-interna">
+                        <tr>
+                            <td>
+                                <label for="sliderValor" class="etiqueta" style="margin-bottom: 0;">
+                                    Ajuste Fino <span id="legendaLimites" style="text-transform: none; color: var(--text-muted); font-weight: 400;">(-100 °C a 150 °C)</span>
+                                </label>
+                                <input 
+                                    type="range" 
+                                    id="sliderValor" 
+                                    name="sliderValor" 
+                                    min="-100" 
+                                    max="150" 
+                                    step="0.5" 
+                                    value="20"
+                                    oninput="aoAlterarSlider()"
+                                >
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="grelha-interna">
+                        <tr>
+                            <td>
+                                <span class="etiqueta">Conversão Direta (6 Combinações)</span>
+                                <div class="lista-radios" id="grupoRadios">
+                                    <label class="radio-pill ativo">
+                                        <input type="radio" name="combinacao" value="C_F" checked onchange="aoSelecionarRadio(this.value)">
+                                        °C &rarr; °F
+                                    </label>
+                                    <label class="radio-pill">
+                                        <input type="radio" name="combinacao" value="F_C" onchange="aoSelecionarRadio(this.value)">
+                                        °F &rarr; °C
+                                    </label>
+                                    <label class="radio-pill">
+                                        <input type="radio" name="combinacao" value="C_K" onchange="aoSelecionarRadio(this.value)">
+                                        °C &rarr; K
+                                    </label>
+                                    <label class="radio-pill">
+                                        <input type="radio" name="combinacao" value="K_C" onchange="aoSelecionarRadio(this.value)">
+                                        K &rarr; °C
+                                    </label>
+                                    <label class="radio-pill">
+                                        <input type="radio" name="combinacao" value="F_K" onchange="aoSelecionarRadio(this.value)">
+                                        °F &rarr; K
+                                    </label>
+                                    <label class="radio-pill">
+                                        <input type="radio" name="combinacao" value="K_F" onchange="aoSelecionarRadio(this.value)">
+                                        K &rarr; °F
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="grelha-colunas responsiva" style="margin-top: 6px;">
+                        <tr>
+                            <td style="width: 34%;">
+                                <button type="submit" class="btn-minimal btn-solido">Converter</button>
+                            </td>
+                            <td style="width: 33%;">
+                                <button type="button" class="btn-minimal" onclick="abrirPromptTemperatura()">Inserir via Prompt</button>
+                            </td>
+                            <td style="width: 33%;">
+                                <button type="reset" class="btn-minimal">Repor</button>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div id="avisoValidacao" class="aviso-validacao" role="alert"></div>
+
+                    <hr class="divisor-fino">
+
+                    <span class="etiqueta">Equivalências Termométricas (2 Casas Decimais)</span>
+                    <table class="grelha-colunas responsiva">
+                        <tr>
+                            <td style="width: 33.33%;">
+                                <div id="boxC" class="cartao-valor">
+                                    <span class="unidade-titulo">Celsius</span>
+                                    <output id="outC" class="numero-resultado" for="inputValor selectEscala">20.00 °C</output>
+                                    <span id="formC" class="formula-discreta">Escala base</span>
+                                </div>
+                            </td>
+                            <td style="width: 33.33%;">
+                                <div id="boxF" class="cartao-valor destaque">
+                                    <span class="unidade-titulo">Fahrenheit</span>
+                                    <output id="outF" class="numero-resultado" for="inputValor selectEscala">68.00 °F</output>
+                                    <span id="formF" class="formula-discreta">(°C × 9/5) + 32</span>
+                                </div>
+                            </td>
+                            <td style="width: 33.33%;">
+                                <div id="boxK" class="cartao-valor">
+                                    <span class="unidade-titulo">Kelvin</span>
+                                    <output id="outK" class="numero-resultado" for="inputValor selectEscala">293.15 K</output>
+                                    <span id="formK" class="formula-discreta">°C + 273.15</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="grelha-colunas responsiva" style="margin-top: 6px;">
+                        <tr>
+                            <td style="width: 45%;">
+                                <label for="readonlyResultado" class="etiqueta" id="labelReadonly">Resultado Direto (°C &rarr; °F)</label>
+                                <input type="text" id="readonlyResultado" class="campo-readonly" readonly value="68.00 °F">
+                            </td>
+                            <td style="width: 55%;">
+                                <label for="readonlyExpressao" class="etiqueta">Cálculo Aplicado</label>
+                                <input type="text" id="readonlyExpressao" class="campo-readonly" readonly value="(20.00 × 9/5) + 32 = 68.00 °F">
+                            </td>
+                        </tr>
+                    </table>
+
+                    <hr class="divisor-fino">
+
+                    <span class="etiqueta">Pontos de Referência Científica</span>
+                    <table class="grelha-colunas responsiva">
+                        <tr>
+                            <td style="width: 25%;">
+                                <button type="button" class="btn-minimal btn-referencia" onclick="definirReferencia(0, 'K')">
+                                    <span class="nome-ref">Zero Absoluto</span>
+                                    <span class="valor-ref">0.00 K (-273.15 °C)</span>
+                                </button>
+                            </td>
+                            <td style="width: 25%;">
+                                <button type="button" class="btn-minimal btn-referencia" onclick="definirReferencia(0, 'C')">
+                                    <span class="nome-ref">Congelação</span>
+                                    <span class="valor-ref">0.00 °C (32.00 °F)</span>
+                                </button>
+                            </td>
+                            <td style="width: 25%;">
+                                <button type="button" class="btn-minimal btn-referencia" onclick="definirReferencia(20, 'C')">
+                                    <span class="nome-ref">Ambiente</span>
+                                    <span class="valor-ref">20.00 °C (68.00 °F)</span>
+                                </button>
+                            </td>
+                            <td style="width: 25%;">
+                                <button type="button" class="btn-minimal btn-referencia" onclick="definirReferencia(100, 'C')">
+                                    <span class="nome-ref">Ebulição</span>
+                                    <span class="valor-ref">100.00 °C (373.15 K)</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </table>
+
+                </form>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="rodape-minimalista">
+                Fórmulas termodinâmicas baseadas nas normas do Sistema Internacional de Unidades (SI): 
+                <a href="https://www.nist.gov/pml/weights-and-measures/si-units-temperature" target="_blank" rel="noopener noreferrer">NIST (National Institute of Standards and Technology)</a> 
+                &middot; 
+                <a href="https://www.bipm.org/en/si-base-units/kelvin" target="_blank" rel="noopener noreferrer">BIPM</a>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+
+        const ZERO_ABSOLUTO = {
+            C: -273.15,
+            F: -459.67,
+            K: 0.00
+        };
+
+
+        let estado = {
+            valor: 20,
+            escala: 'C',
+            combinacao: 'C_F'
+        };
+
+
+        function celsiusParaFahrenheit(c) {
+            return (c * 9 / 5) + 32;
+        }
+
+
+        function fahrenheitParaCelsius(f) {
+            return (f - 32) * 5 / 9;
+        }
+
+   
+        function celsiusParaKelvin(c) {
+            return c + 273.15;
+        }
+
+
+        function kelvinParaCelsius(k) {
+            return k - 273.15;
+        }
+
+
+        function fahrenheitParaKelvin(f) {
+            return ((f - 32) * 5 / 9) + 273.15;
+        }
+
+
+        function kelvinParaFahrenheit(k) {
+            return ((k - 273.15) * 9 / 5) + 32;
+        }
+
+
+        function validarEntrada(entrada, escala) {
+            if (entrada === null || entrada === undefined || String(entrada).trim() === '') {
+                return { valido: false, mensagem: 'Introduza um valor numérico para converter.' };
+            }
+
+            const normalizado = String(entrada).replace(',', '.');
+            const num = Number(normalizado);
+
+            if (isNaN(num) || !isFinite(num)) {
+                return { valido: false, mensagem: 'O valor introduzido não corresponde a um número válido.' };
+            }
+
+            const minimo = ZERO_ABSOLUTO[escala];
+            if (num < minimo - 0.0001) {
+                const simbolo = escala === 'K' ? 'K' : `°${escala}`;
+                return {
+                    valido: false,
+                    mensagem: `Valor abaixo do Zero Absoluto. O mínimo físico permitido é ${minimo.toFixed(2)} ${simbolo}.`
+                };
+            }
+
+            return { valido: true, numero: num };
+        }
+
+        function mostrarAviso(texto) {
+            const el = document.getElementById('avisoValidacao');
+            if (texto) {
+                el.textContent = texto;
+                el.classList.add('visivel');
+            } else {
+                el.textContent = '';
+                el.classList.remove('visivel');
+            }
+        }
+
+
+        function atualizarAmbienteVisual(tempCelsius) {
+            const body = document.body;
+            const textoEstado = document.getElementById('textoEstadoTermico');
+            const barra = document.getElementById('barraTermometro');
+
+            body.classList.remove('estado-frio', 'estado-ameno', 'estado-quente');
+
+            if (tempCelsius < 15) {
+                body.classList.add('estado-frio');
+                textoEstado.textContent = `Frio · ${tempCelsius.toFixed(2)} °C`;
+            } else if (tempCelsius <= 25) {
+                body.classList.add('estado-ameno');
+                textoEstado.textContent = `Ameno · ${tempCelsius.toFixed(2)} °C`;
+            } else {
+                body.classList.add('estado-quente');
+                textoEstado.textContent = `Quente · ${tempCelsius.toFixed(2)} °C`;
+            }
+
+
+            const percentagem = Math.max(4, Math.min(100, ((tempCelsius - (-50)) / 150) * 100));
+            barra.style.width = `${percentagem}%`;
+        }
+
+
+        function calcularEAtualizar() {
+            const inputEl = document.getElementById('inputValor');
+            const validacao = validarEntrada(inputEl.value, estado.escala);
+
+            if (!validacao.valido) {
+                mostrarAviso(validacao.mensagem);
+                return;
+            }
+
+            mostrarAviso('');
+            const val = validacao.numero;
+            estado.valor = val;
+
+            let c, f, k;
+            let descC, descF, descK;
+
+            if (estado.escala === 'C') {
+                c = val;
+                f = celsiusParaFahrenheit(val);
+                k = celsiusParaKelvin(val);
+                descC = 'Escala de origem';
+                descF = '(°C × 9/5) + 32';
+                descK = '°C + 273.15';
+            } else if (estado.escala === 'F') {
+                f = val;
+                c = fahrenheitParaCelsius(val);
+                k = fahrenheitParaKelvin(val);
+                descC = '(°F − 32) × 5/9';
+                descF = 'Escala de origem';
+                descK = '((°F − 32) × 5/9) + 273.15';
+            } else {
+                k = val;
+                c = kelvinParaCelsius(val);
+                f = kelvinParaFahrenheit(val);
+                descC = 'K − 273.15';
+                descF = '((K − 273.15) × 9/5) + 32';
+                descK = 'Escala de origem';
+            }
+
+
+            if (isNaN(c) || isNaN(f) || isNaN(k)) {
+                mostrarAviso('Erro inesperado ao calcular as equivalências.');
+                return;
+            }
+
+            document.getElementById('outC').textContent = `${c.toFixed(2)} °C`;
+            document.getElementById('outF').textContent = `${f.toFixed(2)} °F`;
+            document.getElementById('outK').textContent = `${k.toFixed(2)} K`;
+
+            document.getElementById('formC').textContent = descC;
+            document.getElementById('formF').textContent = descF;
+            document.getElementById('formK').textContent = descK;
+
+            atualizarDetalheConversaoDireta(c, f, k);
+
+            const slider = document.getElementById('sliderValor');
+            slider.value = Math.max(parseFloat(slider.min), Math.min(parseFloat(slider.max), val));
+
+            atualizarAmbienteVisual(c);
+        }
+
+        function atualizarDetalheConversaoDireta(c, f, k) {
+            const label = document.getElementById('labelReadonly');
+            const res = document.getElementById('readonlyResultado');
+            const exp = document.getElementById('readonlyExpressao');
+
+            document.getElementById('boxC').classList.remove('destaque');
+            document.getElementById('boxF').classList.remove('destaque');
+            document.getElementById('boxK').classList.remove('destaque');
+
+            switch (estado.combinacao) {
+                case 'C_F':
+                    label.textContent = 'Resultado Direto (°C → °F)';
+                    res.value = `${f.toFixed(2)} °F`;
+                    exp.value = `(${c.toFixed(2)} × 9/5) + 32 = ${f.toFixed(2)} °F`;
+                    document.getElementById('boxF').classList.add('destaque');
+                    break;
+                case 'F_C':
+                    label.textContent = 'Resultado Direto (°F → °C)';
+                    res.value = `${c.toFixed(2)} °C`;
+                    exp.value = `(${f.toFixed(2)} − 32) × 5/9 = ${c.toFixed(2)} °C`;
+                    document.getElementById('boxC').classList.add('destaque');
+                    break;
+                case 'C_K':
+                    label.textContent = 'Resultado Direto (°C → K)';
+                    res.value = `${k.toFixed(2)} K`;
+                    exp.value = `${c.toFixed(2)} + 273.15 = ${k.toFixed(2)} K`;
+                    document.getElementById('boxK').classList.add('destaque');
+                    break;
+                case 'K_C':
+                    label.textContent = 'Resultado Direto (K → °C)';
+                    res.value = `${c.toFixed(2)} °C`;
+                    exp.value = `${k.toFixed(2)} − 273.15 = ${c.toFixed(2)} °C`;
+                    document.getElementById('boxC').classList.add('destaque');
+                    break;
+                case 'F_K':
+                    label.textContent = 'Resultado Direto (°F → K)';
+                    res.value = `${k.toFixed(2)} K`;
+                    exp.value = `((${f.toFixed(2)} − 32) × 5/9) + 273.15 = ${k.toFixed(2)} K`;
+                    document.getElementById('boxK').classList.add('destaque');
+                    break;
+                case 'K_F':
+                    label.textContent = 'Resultado Direto (K → °F)';
+                    res.value = `${f.toFixed(2)} °F`;
+                    exp.value = `((${k.toFixed(2)} − 273.15) × 9/5) + 32 = ${f.toFixed(2)} °F`;
+                    document.getElementById('boxF').classList.add('destaque');
+                    break;
+            }
+        }
+
+
+        function inicializarConversor() {
+            ajustarLimitesSlider('C');
+            calcularEAtualizar();
+        }
+
+        function aoAlterarInputNumerico() {
+            calcularEAtualizar();
+        }
+
+        function aoAlterarSlider() {
+            const slider = document.getElementById('sliderValor');
+            document.getElementById('inputValor').value = slider.value;
+            calcularEAtualizar();
+        }
+
+        function ajustarLimitesSlider(escala) {
+            const slider = document.getElementById('sliderValor');
+            const legenda = document.getElementById('legendaLimites');
+
+            if (escala === 'C') {
+                slider.min = -100;
+                slider.max = 150;
+                legenda.textContent = '(-100 °C a 150 °C)';
+            } else if (escala === 'F') {
+                slider.min = -148;
+                slider.max = 302;
+                legenda.textContent = '(-148 °F a 302 °F)';
+            } else {
+                slider.min = 0;
+                slider.max = 423.15;
+                legenda.textContent = '(0 K a 423.15 K)';
+            }
+        }
+
+        function atualizarEstiloRadios(valorAtivo) {
+            const labels = document.querySelectorAll('#grupoRadios .radio-pill');
+            labels.forEach(lbl => {
+                const radio = lbl.querySelector('input[type="radio"]');
+                if (radio.value === valorAtivo) {
+                    radio.checked = true;
+                    lbl.classList.add('ativo');
+                } else {
+                    lbl.classList.remove('ativo');
+                }
+            });
+        }
+
+        function aoAlterarSelectEscala() {
+            const novaEscala = document.getElementById('selectEscala').value;
+            estado.escala = novaEscala;
+
+            const padrao = { C: 'C_F', F: 'F_C', K: 'K_C' };
+            estado.combinacao = padrao[novaEscala];
+            atualizarEstiloRadios(estado.combinacao);
+
+            ajustarLimitesSlider(novaEscala);
+            calcularEAtualizar();
+        }
+
+        function aoSelecionarRadio(comb) {
+            estado.combinacao = comb;
+            const origem = comb.split('_')[0];
+
+            if (estado.escala !== origem) {
+                estado.escala = origem;
+                document.getElementById('selectEscala').value = origem;
+                ajustarLimitesSlider(origem);
+            }
+
+            atualizarEstiloRadios(comb);
+            calcularEAtualizar();
+        }
+
+        function aoPressionarTecla(evento) {
+            if (evento.key === 'Enter') {
+                evento.preventDefault();
+                calcularEAtualizar();
+            } else if (evento.key === 'Escape') {
+                document.getElementById('formTemperatura').reset();
+            }
+        }
+
+        function gerirSubmissao(evento) {
+            evento.preventDefault();
+            calcularEAtualizar();
+        }
+
+        function gerirReset(evento) {
+            evento.preventDefault();
+            estado = { valor: 20, escala: 'C', combinacao: 'C_F' };
+            document.getElementById('inputValor').value = 20;
+            document.getElementById('selectEscala').value = 'C';
+            atualizarEstiloRadios('C_F');
+            ajustarLimitesSlider('C');
+            calcularEAtualizar();
+        }
+
+        function abrirPromptTemperatura() {
+            const nomes = { C: 'Celsius (°C)', F: 'Fahrenheit (°F)', K: 'Kelvin (K)' };
+            const resposta = window.prompt(
+                `Introduza a temperatura em ${nomes[estado.escala]}:`,
+                estado.valor
+            );
+
+            if (resposta === null) return;
+
+            const validacao = validarEntrada(resposta, estado.escala);
+            if (!validacao.valido) {
+                mostrarAviso(validacao.mensagem);
+                return;
+            }
+
+            document.getElementById('inputValor').value = validacao.numero;
+            calcularEAtualizar();
+        }
+
+        function definirReferencia(valor, escala) {
+            estado.escala = escala;
+            document.getElementById('selectEscala').value = escala;
+            document.getElementById('inputValor').value = valor;
+
+            const padrao = { C: 'C_F', F: 'F_C', K: 'K_C' };
+            estado.combinacao = padrao[escala];
+            atualizarEstiloRadios(estado.combinacao);
+
+            ajustarLimitesSlider(escala);
+            calcularEAtualizar();
+        }
+    </script>
+</body>
+</html>
